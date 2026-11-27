@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import job_card, pager %}
+{% block title %}Search Jobs{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h3>Search Jobs</h3>
+    <span class="text-muted small">{{ pagination.total }} job(s) found</span>
+  </div>
+</div>
+
+<form class="filter-bar row g-2" method="get">
+  <div class="col-md-3"><input class="form-control" name="q" placeholder="Title or company" value="{{ q }}"></div>
+  <div class="col-md-2">
+    <select class="form-select" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if category == c.id }}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select class="form-select" name="job_type">
+      <option value="">All types</option>
+      {% for t in job_types %}<option value="{{ t.id }}" {{ 'selected' if job_type == t.id }}>{{ t.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select class="form-select" name="city">
+      <option value="">All cities</option>
+      {% for c in cities %}<option value="{{ c.id }}" {{ 'selected' if city == c.id }}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3 d-flex gap-2">
+    <button class="btn btn-primary flex-fill"><i class="bi bi-search me-1"></i>Search</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('main.jobs') }}">Clear</a>
+  </div>
+</form>
+
+<div class="row g-3">
+  {% for job in pagination.items %}
+    <div class="col-md-6 col-xl-4">{{ job_card(job) }}</div>
+  {% else %}
+    <p class="text-muted">No jobs match your search.</p>
+  {% endfor %}
+</div>
+<div class="mt-4">{{ pager(pagination, 'main.jobs', q=q, category=category, job_type=job_type, city=city) }}</div>
+{% endblock %}

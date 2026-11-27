@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Register{% endblock %}
+{% block shell %}
+<div class="auth-wrap">
+  <section class="auth-form-side">
+    <div class="auth-top">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <span class="brand-logo"><i class="bi bi-briefcase-fill"></i></span><span>JobPortal</span>
+      </a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch dark / light theme">
+        <i class="bi bi-moon-stars-fill theme-light-icon"></i><i class="bi bi-sun-fill theme-dark-icon"></i>
+      </button>
+    </div>
+
+    <div class="auth-card">
+      <h2>Create account</h2>
+      <p class="sub">Choose how you will use the portal</p>
+
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+
+        {# the two tabs are really radio buttons, so they work without javascript and the server still checks the value #}
+        <div class="role-tabs" role="radiogroup" aria-label="Account type">
+          {% for value, label in form.role.choices %}
+            <input type="radio" name="role" id="role_{{ value }}" value="{{ value }}"
+                   {{ 'checked' if (form.role.data or 'job_seeker') == value }}>
+            <label for="role_{{ value }}">
+              <i class="bi bi-{{ 'person' if value == 'job_seeker' else 'building' }} me-1"></i>{{ 'Candidate' if value == 'job_seeker' else 'Employer' }}
+            </label>
+          {% endfor %}
+        </div>
+        {% for e in form.role.errors %}<div class="text-danger small mb-2">{{ e }}</div>{% endfor %}
+
+        {{ field(form.full_name) }}
+        {{ field(form.email) }}
+        {{ field(form.password) }}
+        {{ field(form.confirm) }}
+        <button class="btn btn-primary w-100 py-2">Create account</button>
+      </form>
+      <p class="mt-4 small text-center text-muted">Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>
+    </div>
+  </section>
+  {% include "auth/_art.html" %}
+</div>
+{% endblock %}

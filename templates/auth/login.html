@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Login{% endblock %}
+{# this page replaces the whole layout block of base.html with a split login screen #}
+{% block shell %}
+<div class="auth-wrap">
+  <section class="auth-form-side">
+    <div class="auth-top">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <span class="brand-logo"><i class="bi bi-briefcase-fill"></i></span><span>JobPortal</span>
+      </a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch dark / light theme">
+        <i class="bi bi-moon-stars-fill theme-light-icon"></i><i class="bi bi-sun-fill theme-dark-icon"></i>
+      </button>
+    </div>
+
+    <div class="auth-card">
+      <h2>Welcome back</h2>
+      <p class="sub">Login to continue to your account</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.email) }}
+        {{ field(form.password) }}
+        {{ field(form.remember) }}
+        <button class="btn btn-primary w-100 py-2">Login</button>
+      </form>
+      <p class="mt-4 small text-center text-muted">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    </div>
+  </section>
+  {% include "auth/_art.html" %}
+</div>
+{% endblock %}

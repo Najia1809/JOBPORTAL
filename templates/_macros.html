@@ -1,0 +1,74 @@
+{# _macros.html - small reusable pieces so we do not repeat code #}
+
+{% macro field(f) %}
+  {% if f.type == 'BooleanField' %}
+    <div class="form-check mb-3">
+      {{ f(class="form-check-input") }}
+      {{ f.label(class="form-check-label") }}
+    </div>
+  {% else %}
+    <div class="mb-3">
+      {{ f.label(class="form-label") }}
+      {% if f.type == 'SelectField' %}
+        {{ f(class="form-select" ~ (" is-invalid" if f.errors else "")) }}
+      {% elif f.type == 'SelectMultipleField' %}
+        {{ f(class="form-select", size=6) }}
+        <div class="form-text">Hold Ctrl to select more than one.</div>
+      {% elif f.type == 'PasswordField' %}
+        {# password box with a small eye button to show / hide the password #}
+        <div class="pw-field">
+          {{ f(class="form-control" ~ (" is-invalid" if f.errors else "")) }}
+          <button type="button" class="pw-toggle" aria-label="Show or hide password"><i class="bi bi-eye"></i></button>
+        </div>
+      {% else %}
+        {{ f(class="form-control" ~ (" is-invalid" if f.errors else "")) }}
+      {% endif %}
+      {% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro pager(p, endpoint) %}
+  {% if p.pages > 1 %}
+  <nav>
+    <ul class="pagination justify-content-center">
+      {% for n in range(1, p.pages + 1) %}
+        <li class="page-item {{ 'active' if n == p.page }}">
+          <a class="page-link" href="{{ url_for(endpoint, page=n, **kwargs) }}">{{ n }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+{% endmacro %}
+
+{# one link of the left sidebar. "match" lets the link stay active on related pages #}
+{% macro side_link(endpoint, icon, label, match=None) %}
+  {% set active = request.endpoint == endpoint or (match and request.endpoint and request.endpoint.startswith(match)) %}
+  <a class="side-link {{ 'active' if active }}" href="{{ url_for(endpoint) }}">
+    <i class="bi bi-{{ icon }}"></i><span>{{ label }}</span>
+  </a>
+{% endmacro %}
+
+{# round colored box with the first letter of the company name (no image files needed) #}
+{% macro logo(company, big=False) %}
+  <span class="logo logo-{{ company.id % 6 }}{{ ' logo-lg' if big }}">{{ company.name[0]|upper }}</span>
+{% endmacro %}
+
+{% macro job_card(job) %}
+  <article class="job-card">
+    <div class="job-top">
+      <div>
+        <div class="job-company">{{ job.company.name }}</div>
+        <a class="job-title stretched-link" href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ job.title }}</a>
+      </div>
+      {{ logo(job.company) }}
+    </div>
+    <div class="job-salary">{% if job.salary_range %}{{ job.salary_range.label }}{% else %}Salary not shown{% endif %}</div>
+    <p class="job-desc">{{ job.description[:100] }}{% if job.description|length > 100 %}...{% endif %}</p>
+    <div class="job-foot">
+      <span class="pill">{{ job.job_type.name }}</span>
+      <span><i class="bi bi-geo-alt"></i> {% for loc in job.locations %}{{ loc.city.name }}{% if not loop.last %}, {% endif %}{% else %}Any city{% endfor %}</span>
+    </div>
+  </article>
+{% endmacro %}

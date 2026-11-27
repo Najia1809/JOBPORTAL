@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import job_card %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Find the job that fits your skills</h1>
+  <p>Search jobs, apply online and track every application in one place.</p>
+  <form class="hero-search" action="{{ url_for('main.jobs') }}" method="get">
+    <input name="q" placeholder="Job title or company" value="{{ last_search }}" aria-label="Search">
+    <button type="submit"><i class="bi bi-search me-1"></i> Find jobs</button>
+  </form>
+  <div class="chips">
+    {% for c in categories %}
+      <a class="chip" href="{{ url_for('main.jobs', category=c.id) }}">{{ c.name }}</a>
+    {% endfor %}
+  </div>
+  {% if last_search %}
+    <p class="mt-3 mb-0 small">Your last search was: <strong>{{ last_search }}</strong></p>
+  {% endif %}
+</section>
+
+<div class="row g-3">
+  <div class="col-6 col-lg-3"><div class="stat-tile"><span class="stat-icon"><i class="bi bi-briefcase"></i></span><div><div class="stat-num">{{ counts.jobs }}</div><div class="stat-label">Open jobs</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-tile"><span class="stat-icon"><i class="bi bi-building"></i></span><div><div class="stat-num">{{ counts.companies }}</div><div class="stat-label">Companies</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-tile"><span class="stat-icon"><i class="bi bi-people"></i></span><div><div class="stat-num">{{ counts.seekers }}</div><div class="stat-label">Job seekers</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-tile"><span class="stat-icon"><i class="bi bi-send-check"></i></span><div><div class="stat-num">{{ counts.applications }}</div><div class="stat-label">Applications</div></div></div></div>
+</div>
+
+<div class="section-title">
+  <h4>Latest Jobs</h4>
+  <a href="{{ url_for('main.jobs') }}" class="small">See all jobs <i class="bi bi-arrow-right"></i></a>
+</div>
+<div class="row g-3">
+  {% for job in jobs %}
+    <div class="col-md-6 col-xl-4">{{ job_card(job) }}</div>
+  {% else %}
+    <p class="text-muted">No jobs yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

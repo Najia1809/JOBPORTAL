@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import logo %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('main.jobs') }}" class="small"><i class="bi bi-arrow-left"></i> Back to jobs</a>
+<div class="row g-4 mt-1">
+  <div class="col-lg-8">
+    <div class="detail-card">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        {{ logo(job.company, big=True) }}
+        <div>
+          <h3 class="mb-1">{{ job.title }}</h3>
+          <div class="text-muted">{{ job.company.name }}{% if job.company.city %} - {{ job.company.city.name }}{% endif %}</div>
+        </div>
+      </div>
+      <p>
+        <span class="badge bg-primary">{{ job.job_type.name }}</span>
+        <span class="badge bg-secondary">{{ job.category.name }}</span>
+        <span class="badge bg-info">{{ job.level.name }}</span>
+        {% if not job.is_active %}<span class="badge bg-danger">Closed</span>{% endif %}
+      </p>
+      <h5 class="mt-4">Description</h5>
+      <p style="white-space: pre-line">{{ job.description }}</p>
+
+      <h5 class="mt-4">Required skills</h5>
+      {% for js in job.job_skills %}
+        <span class="badge bg-success">{{ js.skill.name }}</span>
+      {% else %}
+        <p class="text-muted">No skills listed.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="detail-card">
+      <p class="mb-1"><strong>Salary:</strong> {{ job.salary_range.label if job.salary_range else 'Not shown' }}</p>
+      <p class="mb-1"><strong>Location:</strong>
+        {% for loc in job.locations %}{{ loc.city.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+      <p class="mb-3"><strong>Last date:</strong> {{ job.deadline or 'Not set' }}</p>
+
+      {% if g.user and g.user.role.name == 'job_seeker' %}
+        {% if already_applied %}
+          <button class="btn btn-success w-100 mb-2" disabled>Already applied</button>
+        {% elif job.is_active %}
+          <a class="btn btn-primary w-100 mb-2" href="{{ url_for('seeker.apply', job_id=job.id) }}">Apply now</a>
+        {% endif %}
+        {% if not already_saved %}
+          <form method="post" action="{{ url_for('seeker.save_job', job_id=job.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-secondary w-100">Save job</button>
+          </form>
+        {% else %}
+          <button class="btn btn-outline-secondary w-100" disabled>Saved</button>
+        {% endif %}
+      {% elif not g.user %}
+        <a class="btn btn-primary w-100" href="{{ url_for('auth.login', next=request.path) }}">Login to apply</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

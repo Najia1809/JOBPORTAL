@@ -1,0 +1,26 @@
+databases:
+  - name: jobportal-db
+    databaseName: jobportal
+    user: jobportal
+    plan: free
+
+services:
+  - type: web
+    name: jobportal
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python seed.py --if-empty && gunicorn "app:create_app()" --workers 1 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: jobportal-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: EMPLOYER_PASSWORD
+        generateValue: true
+      - key: SEEKER_PASSWORD
+        generateValue: true

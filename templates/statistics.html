@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Statistics{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h3>Statistics</h3>
+    <span class="text-muted small">Company ratings, hiring trends and application numbers</span>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="stat-tile"><span class="stat-icon"><i class="bi bi-briefcase"></i></span><div><div class="stat-num">{{ stats.counts.jobs }}</div><div class="stat-label">Open jobs</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-tile"><span class="stat-icon"><i class="bi bi-building"></i></span><div><div class="stat-num">{{ stats.counts.companies }}</div><div class="stat-label">Companies</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-tile"><span class="stat-icon"><i class="bi bi-people"></i></span><div><div class="stat-num">{{ stats.counts.seekers }}</div><div class="stat-label">Job seekers</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-tile"><span class="stat-icon"><i class="bi bi-send-check"></i></span><div><div class="stat-num">{{ stats.counts.applications }}</div><div class="stat-label">Applications</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="chart-card">
+      <h6>Top rated companies</h6>
+      <div class="hint">Average rating (out of 5) from company reviews of the last 6 months</div>
+      <div class="chart-box tall"><canvas id="chartTop" aria-label="Bar chart of top rated companies" role="img"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="chart-card">
+      <h6>Who is going up lately</h6>
+      <div class="hint">Average rating of the last 3 months compared with the 3 months before</div>
+      {% for row in stats.rising %}
+        <div class="mover">
+          <span class="logo logo-{{ row.id % 6 }}">{{ row.name[0]|upper }}</span>
+          <div class="mover-name">{{ row.name }}<small>{{ row.industry }} &middot; {{ row.reviews }} reviews</small></div>
+          <span class="delta up"><i class="bi bi-arrow-up-right"></i> +{{ '%.2f'|format(row.change) }}</span>
+        </div>
+      {% else %}
+        <p class="text-muted small">No company is rising yet.</p>
+      {% endfor %}
+      {% if stats.falling %}
+        <div class="hint mt-3 mb-1">Going down</div>
+        {% for row in stats.falling %}
+          <div class="mover">
+            <span class="logo logo-{{ row.id % 6 }}">{{ row.name[0]|upper }}</span>
+            <div class="mover-name">{{ row.name }}<small>{{ row.industry }} &middot; {{ row.reviews }} reviews</small></div>
+            <span class="delta down"><i class="bi bi-arrow-down-right"></i> {{ '%.2f'|format(row.change) }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="chart-card">
+      <h6>Rating trend of the rising companies</h6>
+      <div class="hint">Monthly average rating, last 6 months</div>
+      <div class="chart-box"><canvas id="chartTrend" aria-label="Line chart of monthly rating" role="img"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="chart-card">
+      <h6>Jobs by category</h6>
+      <div class="hint">All jobs on the portal</div>
+      <div class="chart-box"><canvas id="chartCategory" aria-label="Doughnut chart of jobs by category" role="img"></canvas></div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <h6>Applications by status</h6>
+      <div class="hint">Where the applications are right now</div>
+      <div class="chart-box"><canvas id="chartStatus" aria-label="Bar chart of applications by status" role="img"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <h6>Jobs by city</h6>
+      <div class="hint">Cities with the most job posts</div>
+      <div class="chart-box"><canvas id="chartCity" aria-label="Bar chart of jobs by city" role="img"></canvas></div>
+    </div>
+  </div>
+</div>
+
+{# python gives the numbers to javascript as json, statistics.js draws the charts #}
+<script type="application/json" id="stats-data">{{ stats.chart|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='statistics.js') }}"></script>
+{% endblock %}
